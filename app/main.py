@@ -6,6 +6,11 @@ from app.recommender import recommend_assessments
 app = FastAPI(title="SHL Assessment Recommender API")
 
 
+@app.get("/")
+def root():
+    return {"message": "SHL Assessment Recommender API is running"}
+
+
 @app.get("/health")
 def health_check():
     catalog = load_catalog()
