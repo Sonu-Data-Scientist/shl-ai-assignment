@@ -1,31 +1,26 @@
 from fastapi import FastAPI
-from app.schemas import ChatRequest, ChatResponse
-from app.catalog_loader import load_catalog
-from app.recommender import recommend_assessments
+from pydantic import BaseModel
 
-app = FastAPI(title="SHL Assessment Recommender API")
+app = FastAPI()
 
 
 @app.get("/")
 def root():
-    return {"message": "SHL Assessment Recommender API is running"}
+    return {"message": "SHL AI Assignment API Running"}
 
 
 @app.get("/health")
-def health_check():
-    catalog = load_catalog()
+def health():
+    return {"status": "ok"}
+
+
+class ChatRequest(BaseModel):
+    message: str
+
+
+@app.post("/chat")
+def chat(req: ChatRequest):
     return {
-        "status": "ok",
-        "total_assessments": len(catalog)
+        "response": f"You said: {req.message}",
+        "recommendations": []
     }
-
-
-@app.post("/chat", response_model=ChatResponse)
-def chat(request: ChatRequest):
-    recommendations, reply, end_of_conversation = recommend_assessments(request.messages)
-
-    return ChatResponse(
-        reply=reply,
-        recommendations=recommendations,
-        end_of_conversation=end_of_conversation
-    )
